@@ -36,6 +36,23 @@ test("journal records deltas between samples", () => {
   assert.equal(summary.net, -1n);
 });
 
+test("empty journal reports zero samples", () => {
+  const journal = new BalanceJournal();
+  const summary = journal.summary();
+  assert.equal(summary.samples, 0);
+  assert.equal(summary.increases, 0);
+  assert.equal(summary.decreases, 0);
+  assert.equal(summary.net, 0n);
+});
+
+test("repeated balance records an unchanged delta", () => {
+  const journal = new BalanceJournal();
+  journal.record(5n, "2024-01-01T00:00:00.000Z");
+  const second = journal.record(5n, "2024-01-01T00:00:05.000Z");
+  assert.equal(second.delta, 0n);
+  assert.equal(formatDelta(second.delta), "unchanged");
+});
+
 test("parseQuantity accepts hex quantities", () => {
   assert.equal(parseQuantity("0x10"), 16n);
   assert.throws(() => parseQuantity("16"), RpcFailure);
